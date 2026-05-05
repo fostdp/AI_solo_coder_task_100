@@ -1,0 +1,32 @@
+[
+  {
+    "id": "1",
+    "category": "算法",
+    "title": "两数之和",
+    "description": "给定一个整数数组 nums 和一个整数目标值 target，请你在该数组中找出和为目标值 target 的那两个整数，并返回它们的数组下标。",
+    "answer": "使用哈希表，遍历数组时记录每个数的索引，检查 target - nums[i] 是否在哈希表中。",
+    "difficulty": 1,
+    "created_at": "2026-05-04T23:14:43.919Z",
+    "updated_at": "2026-05-04T23:14:43.921Z"
+  },
+  {
+    "id": "2",
+    "category": "前端",
+    "title": "什么是闭包？",
+    "description": "请解释 JavaScript 中的闭包概念及其应用场景。",
+    "answer": "闭包是指函数能够访问其词法作用域中的变量，即使该函数在其词法作用域之外执行。应用场景包括：数据私有化、函数工厂、柯里化等。",
+    "difficulty": 2,
+    "created_at": "2026-05-04T23:14:43.921Z",
+    "updated_at": "2026-05-04T23:14:43.921Z"
+  },
+  {
+    "id": "3",
+    "category": "后端node",
+    "title": "Express 中间件的工作原理",
+    "description": "请解释 Express.js 中间件的概念和执行顺序。",
+    "answer": "Express 中间件是一个函数，可以访问请求对象、响应对象和下一个中间件函数。中间件按顺序执行，使用 next() 函数将控制权传递给下一个中间件。",
+    "difficulty": 2,
+    "created_at": "2026-05-04T23:14:43.921Z",
+    "updated_at": "2026-05-04T23:14:43.921Z"
+  }
+]

@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>面试题题库管理系统</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-main">
+                <div>
+                    <h1>📚 面试题题库管理系统</h1>
+                    <p>整理面试题，备战秋招！</p>
+                </div>
+                <div class="header-stats" id="header-stats">
+                    <span class="stat-item">📊 总复习: <strong id="stat-total">0</strong></span>
+                    <span class="stat-item">✅ 正确率: <strong id="stat-accuracy">0%</strong></span>
+                    <span class="stat-item" id="stat-due-container" style="display: none;">
+                        🔔 待复习: <strong id="stat-due" class="stat-due">0</strong>
+                    </span>
+                    <button id="notify-btn" class="btn btn-sm btn-secondary" title="开启通知">🔕</button>
+                </div>
+            </div>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="list">📋 题目列表</button>
+            <button class="tab-btn" data-tab="mock">🎯 模拟面试</button>
+            <button class="tab-btn" data-tab="review">📖 待复习</button>
+            <button class="tab-btn" data-tab="data">💾 数据管理</button>
+            <button class="tab-btn" data-tab="add">➕ 添加题目</button>
+        </nav>
+
+        <div id="tab-list" class="tab-content active">
+            <div class="filter-section">
+                <div class="filter-group">
+                    <label>分类筛选：</label>
+                    <select id="filter-category">
+                        <option value="">全部分类</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>难度筛选：</label>
+                    <select id="filter-difficulty">
+                        <option value="">全部难度</option>
+                        <option value="1">⭐ 简单</option>
+                        <option value="2">⭐⭐ 中等</option>
+                        <option value="3">⭐⭐⭐ 困难</option>
+                    </select>
+                </div>
+                <div class="filter-info">
+                    <span class="filter-hint">💡 多个条件为「且」关系，需同时满足</span>
+                </div>
+                <div class="filter-actions">
+                    <button id="search-btn" class="btn btn-primary">🔍 搜索</button>
+                    <button id="refresh-btn" class="btn btn-secondary">🔄 重置</button>
+                </div>
+            </div>
+
+            <div class="question-list" id="question-list">
+                <div class="loading">加载中...</div>
+            </div>
+        </div>
+
+        <div id="tab-mock" class="tab-content">
+            <div class="mock-settings" id="mock-settings-panel">
+                <div class="filter-group">
+                    <label>模式选择：</label>
+                    <select id="mock-mode">
+                        <option value="browse">📖 浏览模式（查看所有题目）</option>
+                        <option value="timed">⏱️ 计时模式（模拟真实面试）</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>题目数量：</label>
+                    <input type="number" id="mock-count" value="5" min="1" max="20">
+                </div>
+                <div class="filter-group" id="timed-options" style="display: none;">
+                    <label>每题时间：</label>
+                    <select id="time-per-question">
+                        <option value="60">1分钟</option>
+                        <option value="120" selected>2分钟</option>
+                        <option value="180">3分钟</option>
+                        <option value="300">5分钟</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>分类：</label>
+                    <select id="mock-category">
+                        <option value="">全部</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>难度：</label>
+                    <select id="mock-difficulty">
+                        <option value="">全部</option>
+                        <option value="1">⭐ 简单</option>
+                        <option value="2">⭐⭐ 中等</option>
+                        <option value="3">⭐⭐⭐ 困难</option>
+                    </select>
+                </div>
+                <div class="filter-info">
+                    <span class="filter-hint">💡 多个条件为「且」关系，需同时满足</span>
+                </div>
+                <button id="start-mock-btn" class="btn btn-primary btn-lg">🎲 开始模拟面试</button>
+            </div>
+
+            <div id="timer-panel" style="display: none;">
+                <div class="timer-container">
+                    <div class="timer-display">
+                        <span id="timer-text">02:00</span>
+                        <span class="timer-label">第 <span id="current-question-num">1</span> / <span id="total-question-num">5</span> 题</span>
+                    </div>
+                    <div class="timer-progress">
+                        <div id="timer-progress-bar" class="timer-progress-bar"></div>
+                    </div>
+                    <div class="timer-controls">
+                        <button id="pause-timer-btn" class="btn btn-secondary">⏸️ 暂停</button>
+                        <button id="next-question-btn" class="btn btn-primary">➡️ 下一题</button>
+                        <button id="finish-mock-btn" class="btn btn-danger">🏁 结束面试</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="current-question-panel" class="timed-question-panel" style="display: none;">
+                <div class="mock-question-card current-question">
+                    <div class="mock-question-title">
+                        <span class="mock-question-number" id="current-question-index">1</span>
+                        <span id="current-question-title">题目标题</span>
+                        <span class="tag tag-category" id="current-question-category">分类</span>
+                        <span class="tag" id="current-question-difficulty">难度</span>
+                    </div>
+                    <div class="mock-question-description" id="current-question-description">题目描述</div>
+                </div>
+                
+                <div class="answer-submit-section" id="answer-section">
+                    <h4>📝 你的答案思路（可选）</h4>
+                    <textarea id="user-answer-input" rows="4" placeholder="写下你的答题思路..."></textarea>
+                    <div class="submit-actions">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="is-correct-checkbox">
+                            <span>我答对了 ✓</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mock-questions" id="mock-questions"></div>
+
+            <div class="mock-controls" id="mock-controls" style="display: none;">
+                <button id="show-answers-btn" class="btn btn-secondary">💡 显示所有答案</button>
+                <button id="re-mock-btn" class="btn btn-primary">🔄 重新抽题</button>
+            </div>
+
+            <div id="results-panel" style="display: none;">
+                <div class="results-card">
+                    <h2>🎊 模拟面试结束！</h2>
+                    <div class="results-stats">
+                        <div class="result-stat">
+                            <div class="result-value" id="result-total">5</div>
+                            <div class="result-label">总题数</div>
+                        </div>
+                        <div class="result-stat">
+                            <div class="result-value correct" id="result-correct">0</div>
+                            <div class="result-label">答对</div>
+                        </div>
+                        <div class="result-stat">
+                            <div class="result-value wrong" id="result-wrong">0</div>
+                            <div class="result-label">答错</div>
+                        </div>
+                        <div class="result-stat">
+                            <div class="result-value" id="result-accuracy">0%</div>
+                            <div class="result-label">正确率</div>
+                        </div>
+                    </div>
+                    <div class="results-actions">
+                        <button id="review-mistakes-btn" class="btn btn-secondary">📝 查看错题</button>
+                        <button id="new-mock-btn" class="btn btn-primary">🎲 再来一次</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-review" class="tab-content">
+            <div class="review-header">
+                <h3>📖 基于遗忘曲线的复习推荐</h3>
+                <p class="review-hint">根据艾宾浩斯遗忘曲线，以下题目是你今天应该复习的内容</p>
+                <div class="review-info">
+                    <span class="filter-hint">📌 连续答对的题目，复习间隔会自动延长：1天→2天→4天→7天→15天→30天→60天</span>
+                </div>
+            </div>
+
+            <div class="question-list" id="review-list">
+                <div class="loading">加载中...</div>
+            </div>
+        </div>
+
+        <div id="tab-data" class="tab-content">
+            <div class="data-section">
+                <div class="data-card">
+                    <div class="data-card-header">
+                        <h3>📤 导出题库</h3>
+                        <p class="data-hint">将所有题目导出为 JSON 文件，方便分享给朋友</p>
+                    </div>
+                    <div class="data-actions">
+                        <button id="export-btn" class="btn btn-primary btn-lg">📥 导出题库</button>
+                    </div>
+                </div>
+
+                <div class="data-card">
+                    <div class="data-card-header">
+                        <h3>📥 导入题库</h3>
+                        <p class="data-hint">从文件导入题目，可以选择合并或覆盖现有题目</p>
+                    </div>
+                    <div class="import-options">
+                        <label class="radio-label">
+                            <input type="radio" name="import-mode" value="merge" checked>
+                            <span>🔗 合并（添加到现有题库）</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="import-mode" value="replace">
+                            <span>🔄 覆盖（删除现有所有题目）</span>
+                        </label>
+                    </div>
+                    <div class="data-actions">
+                        <input type="file" id="import-file" accept=".json" style="display: none;">
+                        <button id="select-file-btn" class="btn btn-secondary btn-lg">📁 选择文件</button>
+                        <div id="import-preview" style="display: none; margin-top: 15px;">
+                            <div class="import-info" id="import-info-text"></div>
+                            <button id="confirm-import-btn" class="btn btn-primary" style="margin-top: 10px;">✅ 确认导入</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="data-card">
+                    <div class="data-card-header">
+                        <h3>📊 复习统计</h3>
+                        <p class="data-hint">查看你的整体复习情况</p>
+                    </div>
+                    <div class="stats-grid" id="stats-grid">
+                        <div class="stat-box">
+                            <div class="stat-num" id="detail-total">0</div>
+                            <div class="stat-label">总复习次数</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-num correct" id="detail-correct">0</div>
+                            <div class="stat-label">答对次数</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-num" id="detail-accuracy">0%</div>
+                            <div class="stat-label">整体正确率</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-num due" id="detail-due">0</div>
+                            <div class="stat-label">今日待复习</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-add" class="tab-content">
+            <div class="form-section">
+                <h2 id="form-title">📝 添加新题目</h2>
+                <form id="question-form">
+                    <input type="hidden" id="edit-id">
+                    
+                    <div class="form-group">
+                        <label for="form-category">分类 <span class="required">*</span></label>
+                        <select id="form-category" required>
+                            <option value="">请选择分类</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="form-difficulty">难度 <span class="required">*</span></label>
+                        <div class="star-rating">
+                            <span class="star" data-value="1">⭐</span>
+                            <span class="star" data-value="2">⭐</span>
+                            <span class="star" data-value="3">⭐</span>
+                            <input type="hidden" id="form-difficulty" value="1">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="form-title">题目标题 <span class="required">*</span></label>
+                        <input type="text" id="form-title-input" placeholder="请输入题目标题" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="form-description">题目描述 <span class="required">*</span></label>
+                        <textarea id="form-description" rows="5" placeholder="请输入题目描述" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="form-answer">我的答案</label>
+                        <textarea id="form-answer" rows="8" placeholder="写下你的答案，方便复习"></textarea>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary btn-lg">💾 保存题目</button>
+                        <button type="button" id="cancel-edit-btn" class="btn btn-secondary" style="display: none;">❌ 取消编辑</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-overlay" class="modal-overlay">
+        <div class="modal modal-large">
+            <div class="modal-header">
+                <h3 id="modal-title">题目详情</h3>
+                <button id="modal-close" class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body" id="modal-body"></div>
+            <div class="modal-footer">
+                <button id="modal-review-correct" class="btn btn-success" title="标记答对">✅ 答对</button>
+                <button id="modal-review-wrong" class="btn btn-warning" title="标记答错">❌ 答错</button>
+                <button id="modal-edit" class="btn btn-secondary">✏️ 编辑</button>
+                <button id="modal-delete" class="btn btn-danger">🗑️ 删除</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
